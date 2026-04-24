@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: #333; margin: 0; padding: 20px; }
+  .header { display: flex; justify-content: space-between; border-bottom: 2px solid #1a56db; padding-bottom: 16px; margin-bottom: 24px; }
+  .brand { font-size: 22px; font-weight: bold; color: #1a56db; }
+  .brand-sub { font-size: 11px; color: #666; }
+  .meta { text-align: right; }
+  .meta h2 { font-size: 18px; color: #1a56db; margin: 0 0 4px; }
+  .meta p { margin: 2px 0; color: #555; }
+  .section-title { font-size: 13px; font-weight: bold; color: #1a56db; border-bottom: 1px solid #e0e7ff; padding-bottom: 4px; margin: 20px 0 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #1a56db; color: white; padding: 8px 10px; text-align: left; font-size: 11px; }
+  td { padding: 7px 10px; border-bottom: 1px solid #f0f0f0; font-size: 11px; }
+  tr:nth-child(even) td { background: #f8faff; }
+  .total-row td { font-weight: bold; background: #eef2ff; }
+  .grand-total td { font-weight: bold; background: #1a56db; color: white; font-size: 13px; }
+  .footer { margin-top: 32px; border-top: 1px solid #e0e7ff; padding-top: 12px; font-size: 10px; color: #888; text-align: center; }
+  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+  .status-draft { background: #fef3c7; color: #92400e; }
+  .status-sent { background: #dbeafe; color: #1e40af; }
+  .status-accepted { background: #d1fae5; color: #065f46; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="brand">iTravelle</div>
+    <div class="brand-sub">Travel Management System</div>
+  </div>
+  <div class="meta">
+    <h2>QUOTATION</h2>
+    <p><strong>{{ quotation.number }}</strong></p>
+    <p>Date: {{ quotation.created_at|date:"d M Y" }}</p>
+    <p>
+      <span class="status-badge status-{{ quotation.status }}">{{ quotation.status|upper }}</span>
+    </p>
+  </div>
+</div>
+
+<div class="section-title">Trip Details</div>
+<table>
+  <tr>
+    <td><strong>Trip</strong></td>
+    <td>{{ quotation.trip.name }}</td>
+    <td><strong>Client</strong></td>
+    <td>{{ quotation.trip.client.name }}</td>
+  </tr>
+  <tr>
+    <td><strong>Travel Dates</strong></td>
+    <td>{{ quotation.trip.start_date|date:"d M Y" }} – {{ quotation.trip.end_date|date:"d M Y" }}</td>
+    <td><strong>Passengers</strong></td>
+    <td>{{ quotation.trip.pax_count }}</td>
+  </tr>
+  <tr>
+    <td><strong>Destination</strong></td>
+    <td>{{ quotation.trip.city }}{% if quotation.trip.country %}, {{ quotation.trip.country }}{% endif %}</td>
+    <td><strong>Currency</strong></td>
+    <td>{{ quotation.currency }}</td>
+  </tr>
+</table>
+
+{% if quotation.notes %}
+<div class="section-title">Notes</div>
+<p>{{ quotation.notes }}</p>
+{% endif %}
+
+<div class="section-title">Quote Items</div>
+<table>
+  <thead>
+    <tr>
+      <th style="width:30%">Description</th>
+      <th style="width:20%">Service</th>
+      <th style="width:8%" align="right">Qty</th>
+      <th style="width:8%" align="right">Nights</th>
+      <th style="width:12%" align="right">Unit Price</th>
+      <th style="width:10%" align="right">Tax %</th>
+      <th style="width:12%" align="right">Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in quotation.items.all %}
+    <tr>
+      <td>{{ item.description }}</td>
+      <td>{{ item.service_label }}</td>
+      <td align="right">{{ item.quantity }}</td>
+      <td align="right">{{ item.nights|default:"-" }}</td>
+      <td align="right">{{ quotation.currency }} {{ item.unit_selling|floatformat:2 }}</td>
+      <td align="right">{{ item.tax_pct|floatformat:1 }}%</td>
+      <td align="right">{{ quotation.currency }} {{ item.line_gross_total|floatformat:2 }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="total-row">
+      <td colspan="6" align="right">Subtotal (excl. tax)</td>
+      <td align="right">{{ quotation.currency }} {{ quotation.total_selling|floatformat:2 }}</td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="6" align="right">Tax</td>
+      <td align="right">{{ quotation.currency }} {{ quotation.total_tax|floatformat:2 }}</td>
+    </tr>
+    <tr class="grand-total">
+      <td colspan="6" align="right">TOTAL</td>
+      <td align="right">{{ quotation.currency }} {{ quotation.total_gross|floatformat:2 }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  This is a computer-generated quotation. Prices are subject to availability and may change without notice.
+  Valid for 7 days from the date of issue.
+  © iTravelle Travel Management System
+</div>
+
+</body>
+</html>
